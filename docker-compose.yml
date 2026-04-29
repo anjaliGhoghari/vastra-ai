@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: vastra-ai-postgres
+    environment:
+      POSTGRES_DB: vastra_ai
+      POSTGRES_USER: vastra
+      POSTGRES_PASSWORD: vastra123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vastra"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - vastra-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: vastra-ai-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - vastra-network
+
+volumes:
+  postgres-data:
+    driver: local
+  redis-data:
+    driver: local
+
+networks:
+  vastra-network:
+    driver: bridge
